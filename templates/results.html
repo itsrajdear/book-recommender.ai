@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}BookMind – Recommendations for {{ user_name }}{% endblock %}
+
+{% block content %}
+
+<!-- ── Results Header ── -->
+<section class="results-hero py-5 text-center">
+    <div class="container">
+        <h1 class="hero-title">
+            Hi <span class="highlight">{{ user_name }}</span>, here are your picks!
+        </h1>
+        <p class="hero-sub">
+            Showing books matching
+            {% if genres %}
+                <strong>{{ genres | join(", ") }}</strong>
+            {% else %}
+                <strong>all genres</strong>
+            {% endif %}
+            with rating ≥ <strong>{{ min_rating }}</strong> ⭐
+        </p>
+        <a href="/" class="btn btn-outline-light mt-3"><i class="bi bi-arrow-left me-2"></i>Search Again</a>
+    </div>
+</section>
+
+<!-- ── Book Cards ── -->
+<section class="py-5">
+    <div class="container">
+
+        {% if books %}
+        <p class="mb-4 text-muted">
+            <i class="bi bi-check-circle-fill text-success me-1"></i>
+            Found <strong>{{ books | length }}</strong> recommendation(s) for you.
+        </p>
+        <div class="row g-4">
+            {% for book in books %}
+            <div class="col-md-6 col-lg-4">
+                <!-- 1. Added position-relative to the card container -->
+                <div class="book-card h-100 position-relative">
+                    <!-- Coloured spine -->
+                    <div class="book-spine" style="background: {{ book.cover_color }};"></div>
+                    <div class="book-body p-4">
+                        <!-- Match score badge -->
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="match-badge
+                                {% if book.match_score >= 80 %}match-high
+                                {% elif book.match_score >= 60 %}match-mid
+                                {% else %}match-low{% endif %}">
+                                <i class="bi bi-graph-up me-1"></i>{{ book.match_score }}% Match
+                            </span>
+                            <span class="rating-badge">
+                                ⭐ {{ book.rating }}
+                            </span>
+                        </div>
+
+                        <!-- 2. Wrapped the title in the stretched-link anchor tag -->
+                        <h5 class="book-title">
+                            <a href="{{ url_for('book_detail', book_title=book.title) }}" class="text-white text-decoration-none stretched-link">
+                                {{ book.title }}
+                            </a>
+                        </h5>
+                        
+                        <p class="book-author text-muted mb-2"><i class="bi bi-person me-1"></i>{{ book.author }}</p>
+                        <p class="book-desc small text-muted mb-3">{{ book.description }}</p>
+
+                        <!-- Genre tags -->
+                        <div class="genre-tags">
+                            {% for g in book.genres %}
+                            <span class="genre-tag">{{ g }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Score breakdown -->
+                        <div class="score-bar mt-3">
+                            <div class="score-fill" style="width: {{ book.match_score }}%;
+                                background: {% if book.match_score >= 80 %}#22c55e{% elif book.match_score >= 60 %}#f59e0b{% else %}#ef4444{% endif %};"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <!-- No results state -->
+        <div class="text-center py-5">
+            <i class="bi bi-emoji-frown display-1 text-muted"></i>
+            <h3 class="mt-3">No matches found</h3>
+            <p class="text-muted">Try selecting more genres or lowering the minimum rating.</p>
+            <a href="/" class="btn btn-recommend mt-3"><i class="bi bi-arrow-left me-2"></i>Try Again</a>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}
