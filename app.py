@@ -1,4 +1,5 @@
 import os
+from urllib.parse import unquote  # <-- ADD THIS LINE
 from flask import Flask, render_template, request
 from pymongo import MongoClient
 
@@ -270,11 +271,15 @@ def recommend():
 def all_books():
     books = get_all_books()
     return render_template("all_books.html", books=books)
-@app.route("/book/<book_title>")
+@app.route("/book/<path:book_title>")
 def book_detail(book_title):
     books = get_all_books()
-    # Find the specific book matching the title in the URL
-    book = next((b for b in books if b["title"].lower() == book_title.lower()), None)
+    
+    # 1. Decode the URL (turns %20 back into normal spaces)
+    clean_title = unquote(book_title).strip().lower()
+    
+    # 2. Find the book by matching the cleaned title
+    book = next((b for b in books if b["title"].strip().lower() == clean_title), None)
     
     if not book:
         return "Book not found", 404
